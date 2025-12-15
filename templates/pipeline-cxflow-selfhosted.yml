@@ -1,0 +1,54 @@
+
+## -------------------------------------------------------------------------------
+## Execute both SAST and SCA scans, wait for the results and create the work items
+## SAST Preset is set to: "High and Medium"
+## SAST Team is set to: "CxServer/Team1/Team1.1"
+## SCA Team is set to: "CxServer/Team1/Team1.1"
+## Teams must exist
+## CxFlow is installed in the self-hosted agent, in folder C:\Runners\CxFlow
+## Bug tracker defined
+## -------------------------------------------------------------------------------
+
+stages:
+
+- stage: Checkmarx_SAST_SCA_Security_Check_Flow
+  dependsOn: []   # this removes the implicit dependency on previous stage and allows it to run in parallel
+  variables:
+  - template: pipeline-variables.yml 
+  pool:
+    name: Checkmarx Agents
+  ## Example: only if branch is main or reason is pull-request
+  condition: or(eq(variables['build.sourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: SAST_SCA_Security_Check
+    workspace:
+      clean: all   
+    steps:
+    - script: > 
+        CxFlow --scan 
+        --cx-flow.enabled-vulnerability-scanners=sast,sca
+        --app=$(Build.Repository.Name) 
+        --cx-team="CxServer/Team1/Team1.1"
+        --sca-team="CxServer/Team1/Team1.1"
+        --cx-scan-preset="High and Medium"
+        --cx-project=$(Build.Repository.Name)
+        --alt-project=$(Build.Repository.Name)
+        --namespace=$(azure.organization)
+        --repo-name=$(Build.Repository.Name)
+        --branch=$(Build.SourceBranchName) 
+        --bug-tracker="Azure"
+        --f="$(Build.SourcesDirectory)"
+        --azure.token="$(azure.token)"
+        --checkmarx.base-url=$(sast.endpoint)
+        --checkmarx.url=$(sast.endpoint)/cxrestapi
+        --checkmarx.username=$(sast.username)
+        --checkmarx.password=$(sast.password) 
+        --sca.appUrl=$(sca.endpoint)
+        --sca.apiUrl=$(sca.api)
+        --sca.accessControlUrl=$(sca.platform)
+        --sca.username=$(sca.username)
+        --sca.password=$(sca.password)
+        --sca.tenant=$(sca.tenant)    
+      displayName: SAST and SCA scan with CxFlow
+      workingDirectory: 'C:\Runners\CxFlow'
+

@@ -1,0 +1,37 @@
+
+## -----------------------------------------------------------------------
+## PIPELINE RUNNING SCA SCAN USING PLUGIN
+## SAST Plugin for ADO is used
+## -----------------------------------------------------------------------
+## - Create your service connection for the project in project settings 
+## - Checkmarx plugin task name is "Application security testing@2021"
+## -----------------------------------------------------------------------
+
+
+
+stages:
+
+## Checkmarx SAST scan stage
+- stage: Checkmarx_SCA_Security_Check_Plug
+  ## This removes the implicit dependency on previous stage and causes this to run in parallel - optional
+  dependsOn: []
+  variables:
+  - template: pipeline-variables.yml 
+  ## As SCA is in the cloud, self hosted agent is may not be needed. It can run on any pool
+  # pool:
+  #  name: Checkmarx Agents      
+  ## Example: only if branch is main or reason is pull-request
+  condition: or(eq(variables['build.sourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: SCA_Security_Check
+    steps:
+    - task: Application security testing@2021
+      inputs:
+        projectName: $(Build.Repository.Name)
+        enableProxy: false
+        enableSastScan: false
+        enableDependencyScan: true
+        dependencyServerURL: 'CxSCA'                                    ## The service connection
+        dependencyTenant: $(sca.tenant)
+      displayName: SCA scan with ADO plugin  
+

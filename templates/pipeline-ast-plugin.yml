@@ -1,0 +1,44 @@
+
+## -----------------------------------------------------------------------
+## PIPELINE RUNNING AST SCAN USING PLUGIN
+## AST Plugin for ADO is used
+## -----------------------------------------------------------------------
+## - Create your service connection for the project in project settings 
+## - Checkmarx plugin task name is "Checkmarx AST@2"
+## -----------------------------------------------------------------------
+## Example options:
+## - Scan types selected "sast,sca,kics"
+## - Excluded "test" folder
+## - Thresholds enforced to break build
+## -----------------------------------------------------------------------
+
+
+
+stages:
+
+## Checkmarx AST scan stage
+- stage: Checkmarx_AST_Security_Check_Plug
+  ## This removes the implicit dependency on previous stage and causes this to run in parallel - optional
+  dependsOn: []
+  variables:
+  - template: pipeline-variables.yml   
+  ##pool:
+    ## The self-hosted agent(s) that will be used
+    ## Used when SAST is hosted in an internal network
+    ## name: Checkmarx Agents      
+  ## Example: only if branch is main or reason is pull-request
+  condition: or(eq(variables['build.sourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: AST_Security_Check
+    steps:
+    - task: Checkmarx AST@2
+      inputs:
+        CheckmarxService: 'CxAST'
+        projectName: '$(Build.Repository.Name)'
+        branchName: '$(Build.SourceBranchName)'
+        tenantName: '$(ast.tenant)'
+        additionalParams: '--scan-types "sast,sca,kics" --project-groups "Group-1"'
+        #additionalParams: '--scan-types "sast,sca,kics" --project-groups "Group-1" --file-filter "!test/" --threshold "sast-high=200;sca-high=200"'
+        #additionalParams: '--scan-types "sast,sca,kics" --file-filter "!test/" --threshold "sast-high=200;sca-high=200"'
+      displayName: AST scan with ADO plugin  
+

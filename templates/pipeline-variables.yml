@@ -1,0 +1,8 @@
+## ----------------------------------------------------------------------------------
+## Common usable variables
+## Secrets are stored in variable group "checkmarx-variable-group"
+## See: Pipelines\Library
+## ----------------------------------------------------------------------------------
+variables:
+- group: checkmarx-variable-group
+

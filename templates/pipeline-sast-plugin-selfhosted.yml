@@ -1,0 +1,44 @@
+
+## -----------------------------------------------------------------------
+## PIPELINE RUNNING SAST SCAN USING PLUGIN
+## SAST Plugin for ADO is used
+## -----------------------------------------------------------------------
+## - Have your agent installed in your server(s)
+## - Create your service connection for the project in project settings 
+## - Checkmarx plugin task name is "Application security testing@2021"
+## -----------------------------------------------------------------------
+
+
+
+stages:
+
+## Checkmarx SAST scan stage
+- stage: Checkmarx_SAST_Security_Check_Plug
+  ## This removes the implicit dependency on previous stage and causes this to run in parallel - optional
+  dependsOn: []
+  variables:
+  - template: pipeline-variables.yml 
+  pool:
+    ## The self-hosted agent(s) that will be used
+    ## Used when SAST is hosted in an internal network
+    name: Checkmarx Agents      
+  ## Example: only if branch is main or reason is pull-request
+  condition: or(eq(variables['build.sourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: SAST_Security_Check
+    steps:
+    - task: Application security testing@2021
+      inputs:
+        projectName: $(Build.Repository.Name)
+        enableProxy: false
+        enableSastScan: true
+        enableDependencyScan: false
+        preset: 'High and Medium'
+        CheckmarxService: 'CxSAST'                                      ## The service connection
+        #sastCaChainFilePath: 'C:\CodeX\Certificates\jc_ca_chain.pem'    ## Sast CA certificates for https validation
+        sastCaChainFilePath: $(sast.tls_ca)                           ## Sast CA certificates for https validation
+        fullTeamName: 'CxServer/Team1'
+        incScan: false                                                  ## Option to incremental scan
+        forceScan: true                                                 ## Option to force the scan
+      displayName: SAST scan with ADO plugin  
+

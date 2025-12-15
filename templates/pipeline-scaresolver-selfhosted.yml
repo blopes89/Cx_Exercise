@@ -1,0 +1,43 @@
+
+## -------------------------------------------------------------------------------
+## Execute SCA scans using SCARESOLVER
+## SCA Team is set to: "CxServer/Team1/Team1.1"
+## Team must exist
+## ScaResolver is installed in the self-hosted agent, in folder C:\Runners\Resolver
+## Bug tracker defined
+## -------------------------------------------------------------------------------
+
+stages:
+
+- stage: Checkmarx_SCAResolver_Security_Check
+  dependsOn: []   # this removes the implicit dependency on previous stage and allows it to run in parallel
+  variables:
+  - template: pipeline-variables.yml 
+  pool:
+    name: Checkmarx Agents
+  ## Example: only if branch is main or reason is pull-request
+  condition: or(eq(variables['build.sourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: SAST_SCA_Security_Check
+    workspace:
+      clean: all   
+    steps:
+    ## EXIT CODES
+    ## Code | Name | Description
+    ## 0    | Success |  The request ran successfully.
+    ## 3    | AuthenticationFailure| Request failed because unable to authenticate the user account. 
+    ## 4    | InternalError | Request failed because of an internal error in the system.
+    ## 5    | ParsingError | Request failed because of an invalid command (e.g. invalid flags or configurations).
+    ## 6    | ExceededVulnerabilitySeverityThreshold | The results indicate that vulnerabilities were identified that exceed the threshold set for the scan (using the --severity_threshold flag in the run command). See Optional Arguments
+    ## 7    | InsufficientPermissions | Request failed because the user credentials submitted don’t have the required permissions for this action. 
+    ## 8    | BreakBuild | The scan results indicate that the build should be broken, based on a risk Policy configured for this Project. See https://checkmarx.atlassian.net/wiki/spaces/CD/pages/2144470188 
+    - script: > 
+        SCAResolver        
+        -s "$(Build.SourcesDirectory)"
+        -n "$(Build.Repository.Name)"
+        -p "$(sca.password)"
+        -t "/CxServer/Team1/Team1.1"
+        --bypass-exitcode "true"
+      displayName: SCA scan with Resolver
+      workingDirectory: 'C:\Runners\Resolver'
+

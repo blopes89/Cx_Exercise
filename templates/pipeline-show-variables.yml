@@ -1,0 +1,52 @@
+
+# Display variables
+## -----------------------------------------------------------------------
+## DISPLAY VARIABLES FROM "pipeline-variables.yml"
+## -----------------------------------------------------------------------
+## See: plugin-variables.yml
+## -----------------------------------------------------------------------
+
+stages:
+
+## Checkmarx display variables
+- stage: Checkmarx_Variables_Echo
+  dependsOn: []
+  variables:
+  - template: pipeline-variables.yml  
+  pool:
+    ## Self-hosted agent(s) that will be used
+    name: Checkmarx Agents      
+  jobs:
+  - job: Show_Variables
+    steps:
+    - script: |
+        echo FROM REPO:
+        echo - Sources: $(Build.SourcesDirectory)  
+        echo - Repo Team: $(System.TeamProject)
+        echo - Repo Name: $(Build.Repository.Name)
+        echo - Repo Branch: $(Build.SourceBranchName)
+        echo FROM GROUP:
+        echo - Organization: $(azure.organization)
+        echo SAST:
+        echo - Url: $(sast.endpoint)
+        echo - Username: $(sast.username)
+        echo - Password: $(sast.password)
+        echo - CA Certs: $(sast.tls_ca)
+        echo SCA:
+        echo - Url: $(sca.endpoint)
+        echo - Auth: $(sca.platform)
+        echo - Api: $(sca.api)
+        echo - Tenant: $(sca.tenant)
+        echo - Username: $(sca.username)
+        echo - Password: $(sca.password)
+        echo AST:
+        echo - Url: $(ast.endpoint)
+        echo - Auth: $(ast.iam)
+        echo - Tenant: $(ast.tenant)
+        echo - Client: $(ast.clientid)
+        echo - Token: $(ast.token)
+
+      displayName: Show Variables
+
+ 
+      
